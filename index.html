@@ -24,7 +24,7 @@ select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8
 <h1>台股看盤儀表板</h1><div class="sub" id="meta">載入中…</div>
 <div class="card" id="index"></div>
 <div class="card"><b>追蹤股票訊號</b><div class="scroll"><table id="tbl">
-<thead><tr><th>股票</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
+<thead><tr><th>股票</th><th>我的持股</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
 <tbody></tbody></table></div>
 <div class="sub">點表格任一列（或用下拉選單）看該股技術線圖與買賣點</div></div>
 <div class="card"><b>個股技術線圖</b> <select id="pick"></select>
@@ -51,9 +51,10 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
  v.forEach((p,j)=>{const px=j/(v.length-1)*850+5,py=110-(p-mn)/(mx-mn)*100;j?x.lineTo(px,py):x.moveTo(px,py)});
  x.stroke();
+ const HOLDINGS=new Set(['6147','3260','00406A']);
  document.querySelector('#tbl tbody').innerHTML=d.stocks.map((s,j)=>s.error?
-  `<tr><td>${s.code} ${s.name}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
-  `<tr data-j="${j}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td>
+  `<tr><td>${s.code} ${s.name}</td><td>${HOLDINGS.has(s.code)?'★持有':'—'}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
+  `<tr data-j="${j}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
    <td>${s.close}</td><td class="${s.changePct>=0?'up':'dn'}">${s.changePct}%</td>
    <td>${s.trend}</td>
    <td><span class="badge ${s.dualConfirm?'hold':'flat'}">${s.dualConfirm?'持有':'空手'}</span></td>
