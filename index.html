@@ -72,6 +72,8 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   x.strokeStyle='#2b3852';x.fillStyle='#9aa7bd';x.font='12px sans-serif';x.lineWidth=1;
   for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=py(v);x.beginPath();x.moveTo(padL,y);x.lineTo(W-padR,y);x.stroke();x.fillText(v.toFixed(v<100?1:0),W-padR+6,y+4);}
   x.fillText(ch.dates[0],padL,H-6);x.fillText(ch.dates[ch.dates.length-1],W-padR-72,H-6);
+  for(let t=1;t<4;t++){const i=Math.floor((ch.dates.length-1)*t/4);
+   x.fillText(ch.dates[i].slice(5).replace('-','/'),px(i)-16,H-6);}
   const line=(arr,color,w)=>{x.strokeStyle=color;x.lineWidth=w;x.beginPath();let started=false;
    arr.forEach((v,i)=>{if(v==null)return;started?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v));started=true;});x.stroke();};
   line(ch.ma20,'#c792ea',1.5);line(ch.ma5,'#4da3ff',1.5);line(ch.closes,'#f5c542',2.5);
@@ -79,7 +81,10 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
    x.fillStyle=sg.type==='buy'?'#ff5a5a':'#2ecc71';x.beginPath();
    if(sg.type==='buy'){x.moveTo(X,Y+16);x.lineTo(X-7,Y+28);x.lineTo(X+7,Y+28);}
    else{x.moveTo(X,Y-16);x.lineTo(X-7,Y-28);x.lineTo(X+7,Y-28);}
-   x.closePath();x.fill();x.font='bold 13px sans-serif';x.fillText(sg.type==='buy'?'買':'賣',X-7,sg.type==='buy'?Y+42:Y-32);});
+   x.closePath();x.fill();x.font='bold 13px sans-serif';x.fillText(sg.type==='buy'?'買':'賣',X-7,sg.type==='buy'?Y+42:Y-32);
+   x.font='11px sans-serif';const md=sg.date.slice(5).replace('-','/');
+   const tx=Math.max(padL,Math.min(X-16,W-padR-34));
+   x.fillText(md,tx,sg.type==='buy'?Y+56:Y-46);});
   document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.j===j));
   pick.value=j;
   const recent=ch.signals.slice(-6).reverse();
