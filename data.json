@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25 17:45",
+ "updatedAt": "2026-12-25 23:53",
  "source": "Yahoo Finance 公開日線",
  "index": {
   "name": "加權指數",
@@ -19284,19 +19284,19 @@
     "code": "8422",
     "name": "可寧衛*",
     "shares": 1000,
-    "avg": 0,
-    "cost": 0,
+    "avg": 40.35,
+    "cost": 40407,
     "price": 22.5,
     "marketValue": 22500,
     "netValue": 22400,
-    "pnl": 22400,
-    "pnlPct": 0
+    "pnl": -18007,
+    "pnlPct": -44.56
    }
   ],
-  "totalCost": 2856410,
+  "totalCost": 2896817,
   "totalMarketValue": 2128638,
   "totalNetValue": 2122181,
-  "totalPnl": -734229,
-  "totalPnlPct": -25.7
+  "totalPnl": -774636,
+  "totalPnlPct": -26.74
  }
 }
