@@ -30,7 +30,7 @@ select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8
 <thead><tr><th>股票</th><th>股數</th><th>均價</th><th>成本</th><th>現價</th><th>市值</th><th>預估損益</th><th>報酬率</th></tr></thead>
 <tbody></tbody></table></div><div class="sub" id="holdSum"></div></div></div>
 <div id="sigView">
-<div class="card"><b>追蹤股票訊號</b><div class="scroll"><table id="tbl">
+<div class="card"><b>追蹤股票訊號</b><div style="margin:8px 0"><button class="tabbtn fbtn" data-f="all">全部</button> <button class="tabbtn fbtn" data-f="hold">我的持股</button> <button class="tabbtn fbtn" data-f="core">核心參考</button> <button class="tabbtn fbtn" data-f="scan">掃描觀察</button></div><div class="scroll"><table id="tbl">
 <thead><tr><th>股票</th><th>我的持股</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
 <tbody></tbody></table></div>
 <div class="sub">點表格任一列（或用下拉選單）看該股技術線圖與買賣點</div></div>
@@ -61,7 +61,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  const HOLDINGS=new Set(['00403A','00406A','2312','2330','3092','3260','6147','6488','2493','3037','4585','4939','7791','1432','3483','6573','7731','7738','8422']);
  document.querySelector('#tbl tbody').innerHTML=d.stocks.map((s,j)=>s.error?
   `<tr><td>${s.code} ${s.name}</td><td>${HOLDINGS.has(s.code)?'★持有':'—'}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
-  `<tr data-j="${j}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
+  `<tr data-j="${j}" data-code="${s.code}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
    <td>${s.close}</td><td class="${s.changePct>=0?'up':'dn'}">${s.changePct}%</td>
    <td>${s.trend}</td>
    <td><span class="badge ${s.dualConfirm?'hold':'flat'}">${s.dualConfirm?'持有':'空手'}</span></td>
@@ -119,6 +119,17 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   document.getElementById('holdView').style.display=hold?'':'none';
   tS.classList.toggle('on',!hold);tH.classList.toggle('on',hold);};
  tS.onclick=()=>show(false);tH.onclick=()=>show(true);show(false);
+
+ const CORE=new Set(['6147','4174','3596','2379','9939']);
+ const SCAN=new Set(['6614','7750','6919','7765','6199','8272','3685']);
+ const groups={all:()=>true,hold:c=>HOLDINGS.has(c),core:c=>CORE.has(c),scan:c=>SCAN.has(c)};
+ const counts={all:d.stocks.length,hold:HOLDINGS.size,core:CORE.size,scan:SCAN.size};
+ document.querySelectorAll('.fbtn').forEach(b=>{
+  b.textContent=b.textContent+counts[b.dataset.f];
+  b.onclick=()=>{document.querySelectorAll('.fbtn').forEach(x=>x.classList.toggle('on',x===b));
+   document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.style.display=groups[b.dataset.f](tr.dataset.code)?'':'none';});};});
+ document.querySelector('.fbtn[data-f="hold"]').click();
  if(ok.length)draw(ok[0].j);
 }).catch(e=>{document.getElementById('meta').textContent='data.json 載入失敗，請先跑 update.py';});
 </script></body></html>
