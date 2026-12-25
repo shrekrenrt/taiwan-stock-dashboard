@@ -42,15 +42,18 @@ def rsi(v,n=14):
     return round(100-100/(1+ag/al),1) if al else 100.0
 
 def dual_state(closes):
-    """雙確認狀態機：MA5>MA20 且突破前20高進場；收盤<MA20出場"""
-    hold=False; since=None
+    """雙確認狀態機：MA5>MA20 且突破前20高進場；收盤<MA20出場。回傳狀態與買賣點索引"""
+    hold=False; since=None; signals=[]
     for i in range(20,len(closes)):
         ma5=statistics.mean(closes[i-4:i+1]); ma20=statistics.mean(closes[i-19:i+1])
         if not hold and ma5>ma20 and closes[i]>max(closes[i-20:i]):
-            hold=True; since=i
+            hold=True; since=i; signals.append({"i":i,"type":"buy"})
         elif hold and closes[i]<ma20:
-            hold=False; since=None
-    return hold, since
+            hold=False; since=None; signals.append({"i":i,"type":"sell"})
+    return hold, since, signals
+
+def ma_series(closes,n):
+    return [round(statistics.mean(closes[i-n+1:i+1]),2) if i>=n-1 else None for i in range(len(closes))]
 
 def analyze(code,name,market):
     sym = code + (".TWO" if market=="otc" else ".TW")
@@ -62,7 +65,14 @@ def analyze(code,name,market):
     closes=[r["close"] for r in rows]; vols=[r["volume"] for r in rows]
     ma5,ma20,ma60 = sma(closes,5),sma(closes,20),sma(closes,60)
     e20,e50 = ema_series(closes,20)[-1], ema_series(closes,50)[-1]
-    hold,since = dual_state(closes)
+    hold,since,signals = dual_state(closes)
+    start = max(0, len(rows)-120)
+    chart = {"dates":[r["date"] for r in rows[start:]],
+             "closes":closes[start:],
+             "ma5":ma_series(closes,5)[start:],
+             "ma20":ma_series(closes,20)[start:],
+             "signals":[{"date":rows[s["i"]]["date"],"price":closes[s["i"]],"type":s["type"]}
+                        for s in signals if s["i"]>=start]}
     r = rsi(closes)
     sd = statistics.pstdev(closes[-20:]); lower = ma20-2*sd
     votes = {"均線5/20": ma5>ma20, "突破持有": hold, "EMA20/50": e20>e50,
@@ -80,7 +90,7 @@ def analyze(code,name,market):
       "prior20High":max(closes[-21:-1]),"high60":max(closes[-60:]),"low60":min(closes[-60:]),
       "rsi":r,"trend":trend,"dualConfirm":hold,
       "holdSince":rows[since]["date"] if since else None,
-      "votes":votes,"voteCount":vc,"hint":hint,
+      "votes":votes,"voteCount":vc,"hint":hint,"chart":chart,
       "closes90":[r["close"] for r in rows[-90:]]}
 
 def index_block():

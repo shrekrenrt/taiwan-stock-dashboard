@@ -15,13 +15,22 @@ th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #2b3852;white-spa
 th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}.hint{color:#c9d4e8;font-size:13px;text-align:left;white-space:normal;min-width:150px}
 canvas{width:100%;height:120px}
+#stockCv{height:260px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#22304a}tbody tr.sel{background:#2b3d5e}
+.legend{font-size:13px;color:#c9d4e8;margin:6px 0}
+select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8px;padding:6px;font-size:15px}
 .note{color:#9aa7bd;font-size:12px;line-height:1.6}
 </style></head><body><div class="wrap">
 <h1>台股看盤儀表板</h1><div class="sub" id="meta">載入中…</div>
 <div class="card" id="index"></div>
 <div class="card"><b>追蹤股票訊號</b><div class="scroll"><table id="tbl">
 <thead><tr><th>股票</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
-<tbody></tbody></table></div></div>
+<tbody></tbody></table></div>
+<div class="sub">點表格任一列（或用下拉選單）看該股技術線圖與買賣點</div></div>
+<div class="card"><b>個股技術線圖</b> <select id="pick"></select>
+<div class="legend"><span style="color:#f5c542">— 收盤</span>　<span style="color:#4da3ff">— MA5</span>　<span style="color:#c792ea">— MA20</span>　<span style="color:#ff5a5a">▲ 買點（雙確認進場）</span>　<span style="color:#2ecc71">▼ 賣點（跌破MA20出場）</span></div>
+<canvas id="stockCv" width="860" height="260"></canvas>
+<div class="sub" id="sigList"></div></div>
 <p class="note">訊號定義：趨勢雙確認＝均線5/20多頭＋收盤突破前20日高點進場持有，收盤跌破MA20出場。
 投票5票＝均線5/20、突破持有、EMA20/50、RSI超賣、布林下軌，≥3票偏多。
 先選趨勢股、再用策略判斷；空頭趨勢以避開/出場為主。
@@ -42,12 +51,45 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
  v.forEach((p,j)=>{const px=j/(v.length-1)*850+5,py=110-(p-mn)/(mx-mn)*100;j?x.lineTo(px,py):x.moveTo(px,py)});
  x.stroke();
- document.querySelector('#tbl tbody').innerHTML=d.stocks.map(s=>s.error?
+ document.querySelector('#tbl tbody').innerHTML=d.stocks.map((s,j)=>s.error?
   `<tr><td>${s.code} ${s.name}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
-  `<tr><td>${s.code} ${s.name}<br><small>${s.date}</small></td>
+  `<tr data-j="${j}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td>
    <td>${s.close}</td><td class="${s.changePct>=0?'up':'dn'}">${s.changePct}%</td>
    <td>${s.trend}</td>
    <td><span class="badge ${s.dualConfirm?'hold':'flat'}">${s.dualConfirm?'持有':'空手'}</span></td>
    <td>${s.voteCount}/5</td><td>${s.ma20}</td><td class="hint">${s.hint}</td></tr>`).join('');
+ const ok=d.stocks.map((s,j)=>({s,j})).filter(o=>!o.s.error&&o.s.chart);
+ const pick=document.getElementById('pick');
+ pick.innerHTML=ok.map(o=>`<option value="${o.j}">${o.s.code} ${o.s.name}</option>`).join('');
+ function draw(j){
+  const s=d.stocks[j],ch=s.chart,cv=document.getElementById('stockCv'),x=cv.getContext('2d');
+  const W=cv.width,H=cv.height,padL=8,padR=52,padT=14,padB=22;
+  const all=[...ch.closes,...ch.ma5.filter(v=>v!=null),...ch.ma20.filter(v=>v!=null)];
+  let mn=Math.min(...all),mx=Math.max(...all);const rg=(mx-mn)||1;mn-=rg*0.06;mx+=rg*0.10;
+  const px=i=>padL+i/(ch.closes.length-1)*(W-padL-padR);
+  const py=v=>padT+(mx-v)/(mx-mn)*(H-padT-padB);
+  x.clearRect(0,0,W,H);
+  x.strokeStyle='#2b3852';x.fillStyle='#9aa7bd';x.font='12px sans-serif';x.lineWidth=1;
+  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=py(v);x.beginPath();x.moveTo(padL,y);x.lineTo(W-padR,y);x.stroke();x.fillText(v.toFixed(v<100?1:0),W-padR+6,y+4);}
+  x.fillText(ch.dates[0],padL,H-6);x.fillText(ch.dates[ch.dates.length-1],W-padR-72,H-6);
+  const line=(arr,color,w)=>{x.strokeStyle=color;x.lineWidth=w;x.beginPath();let started=false;
+   arr.forEach((v,i)=>{if(v==null)return;started?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v));started=true;});x.stroke();};
+  line(ch.ma20,'#c792ea',1.5);line(ch.ma5,'#4da3ff',1.5);line(ch.closes,'#f5c542',2.5);
+  ch.signals.forEach(sg=>{const i=ch.dates.indexOf(sg.date);if(i<0)return;const X=px(i),Y=py(sg.price);
+   x.fillStyle=sg.type==='buy'?'#ff5a5a':'#2ecc71';x.beginPath();
+   if(sg.type==='buy'){x.moveTo(X,Y+16);x.lineTo(X-7,Y+28);x.lineTo(X+7,Y+28);}
+   else{x.moveTo(X,Y-16);x.lineTo(X-7,Y-28);x.lineTo(X+7,Y-28);}
+   x.closePath();x.fill();x.font='bold 13px sans-serif';x.fillText(sg.type==='buy'?'買':'賣',X-7,sg.type==='buy'?Y+42:Y-32);});
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.j===j));
+  pick.value=j;
+  const recent=ch.signals.slice(-6).reverse();
+  document.getElementById('sigList').textContent=
+   `${s.code} ${s.name} 近${ch.closes.length}日｜目前${s.dualConfirm?'持有':'空手'}｜最近買賣點：`+
+   (recent.length?recent.map(sg=>`${sg.date} ${sg.type==='buy'?'▲買':'▼賣'} ${sg.price}`).join('　'):'無');
+ }
+ pick.onchange=()=>draw(+pick.value);
+ document.querySelectorAll('#tbl tbody tr[data-j]').forEach(tr=>tr.onclick=()=>{draw(+tr.dataset.j);
+  document.getElementById('stockCv').scrollIntoView({behavior:'smooth',block:'center'});});
+ if(ok.length)draw(ok[0].j);
 }).catch(e=>{document.getElementById('meta').textContent='data.json 載入失敗，請先跑 update.py';});
 </script></body></html>
