@@ -20,9 +20,16 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#22304a}tbody tr.sel{backgroun
 .legend{font-size:13px;color:#c9d4e8;margin:6px 0}
 select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8px;padding:6px;font-size:15px}
 .note{color:#9aa7bd;font-size:12px;line-height:1.6}
+.tabbtn{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:99px;padding:8px 18px;font-size:15px;cursor:pointer}
+.tabbtn.on{background:#7a1f1f}
 </style></head><body><div class="wrap">
 <h1>台股看盤儀表板</h1><div class="sub" id="meta">載入中…</div>
 <div class="card" id="index"></div>
+<div style="margin:12px 0"><button id="tabSig" class="tabbtn">追蹤訊號</button> <button id="tabHold" class="tabbtn">我的持股</button></div>
+<div id="holdView" style="display:none"><div class="card"><b>我的持股</b><div class="scroll"><table id="holdTbl">
+<thead><tr><th>股票</th><th>股數</th><th>均價</th><th>成本</th><th>現價</th><th>市值</th><th>預估損益</th><th>報酬率</th></tr></thead>
+<tbody></tbody></table></div><div class="sub" id="holdSum"></div></div></div>
+<div id="sigView">
 <div class="card"><b>追蹤股票訊號</b><div class="scroll"><table id="tbl">
 <thead><tr><th>股票</th><th>我的持股</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
 <tbody></tbody></table></div>
@@ -31,7 +38,7 @@ select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8
 <div class="legend"><span style="color:#f5c542">— 收盤</span>　<span style="color:#4da3ff">— MA5</span>　<span style="color:#c792ea">— MA20</span>　<span style="color:#ff5a5a">▲ 買點（雙確認進場）</span>　<span style="color:#2ecc71">▼ 賣點（跌破MA20出場）</span></div>
 <canvas id="stockCv" width="860" height="260"></canvas>
 <div class="sub" id="sigList"></div></div>
-<p class="note">訊號定義：趨勢雙確認＝均線5/20多頭＋收盤突破前20日高點進場持有，收盤跌破MA20出場。
+</div><p class="note">訊號定義：趨勢雙確認＝均線5/20多頭＋收盤突破前20日高點進場持有，收盤跌破MA20出場。
 投票5票＝均線5/20、突破持有、EMA20/50、RSI超賣、布林下軌，≥3票偏多。
 先選趨勢股、再用策略判斷；空頭趨勢以避開/出場為主。
 本頁為個人追蹤工具，非投資建議，不下單。資料來源 Yahoo Finance 公開日線，日期以各檔標示為準，假日為前一交易日。</p>
@@ -51,7 +58,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
  v.forEach((p,j)=>{const px=j/(v.length-1)*850+5,py=110-(p-mn)/(mx-mn)*100;j?x.lineTo(px,py):x.moveTo(px,py)});
  x.stroke();
- const HOLDINGS=new Set(['6147','3260','00406A']);
+ const HOLDINGS=new Set(['00403A','00406A','2312','2330','3092','3260','6147','6488']);
  document.querySelector('#tbl tbody').innerHTML=d.stocks.map((s,j)=>s.error?
   `<tr><td>${s.code} ${s.name}</td><td>${HOLDINGS.has(s.code)?'★持有':'—'}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
   `<tr data-j="${j}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
@@ -96,6 +103,22 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  pick.onchange=()=>draw(+pick.value);
  document.querySelectorAll('#tbl tbody tr[data-j]').forEach(tr=>tr.onclick=()=>{draw(+tr.dataset.j);
   document.getElementById('stockCv').scrollIntoView({behavior:'smooth',block:'center'});});
+
+ const fmt=n=>n.toLocaleString();
+ const hb=d.holdings;
+ if(hb){document.querySelector('#holdTbl tbody').innerHTML=hb.rows.map(r=>r.error?
+  `<tr><td>${r.code} ${r.name}</td><td colspan="7">${r.error}</td></tr>`:
+  `<tr><td>${r.code} ${r.name}</td><td>${fmt(r.shares)}</td><td>${r.avg}</td><td>${fmt(r.cost)}</td>
+   <td>${r.price}</td><td>${fmt(r.marketValue)}</td>
+   <td class="${r.pnl>=0?'up':'dn'}">${r.pnl>=0?'+':''}${fmt(r.pnl)}</td>
+   <td class="${r.pnl>=0?'up':'dn'}">${r.pnlPct}%</td></tr>`).join('');
+  document.getElementById('holdSum').innerHTML=
+   `合計成本 ${fmt(hb.totalCost)}｜市值 ${fmt(hb.totalMarketValue)}｜預估損益 <span class="${hb.totalPnl>=0?'up':'dn'}">${hb.totalPnl>=0?'+':''}${fmt(hb.totalPnl)}（${hb.totalPnlPct}%）</span>｜損益已扣賣出手續費與證交稅估算`;}
+ const tS=document.getElementById('tabSig'),tH=document.getElementById('tabHold');
+ const show=hold=>{document.getElementById('sigView').style.display=hold?'none':'';
+  document.getElementById('holdView').style.display=hold?'':'none';
+  tS.classList.toggle('on',!hold);tH.classList.toggle('on',hold);};
+ tS.onclick=()=>show(false);tH.onclick=()=>show(true);show(false);
  if(ok.length)draw(ok[0].j);
 }).catch(e=>{document.getElementById('meta').textContent='data.json 載入失敗，請先跑 update.py';});
 </script></body></html>

@@ -11,8 +11,37 @@ STOCKS = [
  ("3596","智易","tse"),("2379","瑞昱","tse"),("9939","宏全","tse"),
  ("6614","資拓宏宇","tse"),("7750","新代","tse"),("6919","康霈*","tse"),
  ("7765","中華資安","tse"),("6199","天品","otc"),("8272","全景軟體","otc"),
- ("3685","元創精密","otc"),("3260","威剛","tse"),("00406A","00406A","tse"),
+ ("3685","元創精密","otc"),("3260","威剛","tse"),("00406A","主動中信台灣收益","tse"),
+ ("00403A","主動統一升級50","tse"),("2312","金寶","tse"),("3092","鴻碩","tse"),("6488","環球晶","otc"),
 ]
+
+# Chang 持股（2026-12-25 提供）：股數、均價、庫存成本
+HOLDINGS = [
+ ("00403A","主動統一升級50",1000,10.24,10260),
+ ("00406A","主動中信台灣收益",245000,8.18,2006031),
+ ("2312","金寶",2000,37.98,76057),
+ ("2330","台積電",20,1845,36952),
+ ("3092","鴻碩",1000,35.15,35200),
+ ("3260","威剛",46,290,13340),
+ ("6147","頎邦",1000,170,170242),
+ ("6488","環球晶",200,555,111158),
+]
+def holdings_block(stocks):
+    price={s["code"]:s.get("close") for s in stocks}
+    rows=[];tc=tm=tn=0
+    for code,name,shares,avg,cost in HOLDINGS:
+        p=price.get(code)
+        if p is None: rows.append({"code":code,"name":name,"shares":shares,"avg":avg,"cost":cost,"error":"無現價"});continue
+        mv=round(p*shares)
+        tax=0.001 if code.startswith("00") else 0.003
+        net=round(mv*(1-0.001425-tax))
+        pnl=net-cost
+        rows.append({"code":code,"name":name,"shares":shares,"avg":avg,"cost":cost,
+                     "price":p,"marketValue":mv,"netValue":net,"pnl":pnl,
+                     "pnlPct":round(pnl/cost*100,2)})
+        tc+=cost;tm+=mv;tn+=net
+    return {"rows":rows,"totalCost":tc,"totalMarketValue":tm,"totalNetValue":tn,
+            "totalPnl":tn-tc,"totalPnlPct":round((tn-tc)/tc*100,2) if tc else 0}
 
 def fetch(symbol, rng="1y"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={rng}&interval=1d"
@@ -110,8 +139,9 @@ def index_block():
 
 if __name__=="__main__":
     now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    stocks=[analyze(*s) for s in STOCKS]
     data={"updatedAt":now.strftime("%Y-%m-%d %H:%M"),"source":"Yahoo Finance 公開日線",
-          "index":index_block(),"stocks":[analyze(*s) for s in STOCKS]}
+          "index":index_block(),"stocks":stocks,"holdings":holdings_block(stocks)}
     out=os.path.join(os.path.dirname(os.path.abspath(__file__)),"data.json")
     with open(out,"w",encoding="utf-8") as f: json.dump(data,f,ensure_ascii=False,indent=1)
     print("OK",data["updatedAt"],"index",data["index"]["date"],data["index"]["close"],
