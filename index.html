@@ -25,6 +25,7 @@ select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8
 </style></head><body><div class="wrap">
 <h1>台股看盤儀表板</h1><div class="sub" id="meta">載入中…</div>
 <div class="card" id="index"></div>
+<div class="card" id="trendCheck"></div>
 <div style="margin:12px 0"><button id="tabSig" class="tabbtn">追蹤訊號</button> <button id="tabHold" class="tabbtn">我的持股</button></div>
 <div id="holdView" style="display:none"><div class="card"><b>我的持股</b><div class="scroll"><table id="holdTbl">
 <thead><tr><th>股票</th><th>股數</th><th>均價</th><th>成本</th><th>現價</th><th>市值</th><th>預估損益</th><th>報酬率</th></tr></thead>
@@ -104,6 +105,15 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  document.querySelectorAll('#tbl tbody tr[data-j]').forEach(tr=>tr.onclick=()=>{draw(+tr.dataset.j);
   document.getElementById('stockCv').scrollIntoView({behavior:'smooth',block:'center'});});
 
+
+ const trendOf={};d.stocks.forEach(s=>trendOf[s.code]=s.trend);
+ const tc={};let tcTotal=0;
+ (d.holdings?d.holdings.rows:[]).forEach(r=>{const t=trendOf[r.code]||'盤整';
+  tc[t]=tc[t]||{n:0,cost:0};tc[t].n++;tc[t].cost+=r.cost;tcTotal+=r.cost;});
+ const seg=t=>{const o=tc[t]||{n:0,cost:0};return `${t} ${o.n}檔｜成本占比 ${tcTotal?(o.cost/tcTotal*100).toFixed(1):0}%`;};
+ document.getElementById('trendCheck').innerHTML=
+  `<b>持股趨勢健檢</b> <span class="sub">（資料日期 ${d.index.date}，照趨勢優先規則）</span><br>`+
+  `<span class="up">${seg('多頭')}</span>　<span>${seg('盤整')}</span>　<span class="dn">${seg('空頭')}</span>`;
  const fmt=n=>n.toLocaleString();
  const hb=d.holdings;
  if(hb){document.querySelector('#holdTbl tbody').innerHTML=hb.rows.map(r=>r.error?
