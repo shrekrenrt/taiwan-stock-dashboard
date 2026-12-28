@@ -130,6 +130,8 @@ def analyze(code,name,market):
              "closes":closes[start:],
              "ma5":ma_series(closes,5)[start:],
              "ma20":ma_series(closes,20)[start:],
+             "cost20":[round(sum(closes[k]*vols[k] for k in range(max(0,i-19),i+1))/max(1,sum(vols[max(0,i-19):i+1])),2) for i in range(start,len(rows))],
+             "cost60":[round(sum(closes[k]*vols[k] for k in range(max(0,i-59),i+1))/max(1,sum(vols[max(0,i-59):i+1])),2) for i in range(start,len(rows))],
              "signals":[{"date":rows[s["i"]]["date"],"price":closes[s["i"]],"type":s["type"]}
                         for s in signals+bsignals if s["i"]>=start]}
     r = rsi(closes)
@@ -151,7 +153,9 @@ def analyze(code,name,market):
       "holdSince":rows[since]["date"] if since else None,
       "bearShort":bshort,"bearSince":rows[bsince]["date"] if bsince else None,"bearSim":bear_sim,
       "votes":votes,"voteCount":vc,"hint":hint,"chart":chart,
-      "closes90":[r["close"] for r in rows[-90:]]}
+      "closes90":[r["close"] for r in rows[-90:]],
+      "ma20s":ma_series(closes,20)[-90:],"ma60s":ma_series(closes,60)[-90:],
+      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (30,89)])(closes[-60:])}
 
 def index_block():
     rows = fetch("%5ETWII","1y"); closes=[r["close"] for r in rows]; vols=[r["volume"] for r in rows]
@@ -166,7 +170,9 @@ def index_block():
       "ma5":ma5,"ma20":ma20,"ma60":ma60,"high60":hi60,"low60":lo60,
       "nearHigh60":closes[-1]>=hi60*0.99,"nearLow60":closes[-1]<=lo60*1.01,
       "volRatio20":vol_ratio,"trend":trend,"verdict":verdict,
-      "closes90":[r["close"] for r in rows[-90:]]}
+      "closes90":[r["close"] for r in rows[-90:]],
+      "ma20s":ma_series(closes,20)[-90:],"ma60s":ma_series(closes,60)[-90:],
+      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (30,89)])(closes[-60:])}
 
 if __name__=="__main__":
     now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
