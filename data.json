@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28 14:45",
+ "updatedAt": "2026-12-28 15:03",
  "source": "Yahoo Finance 公開日線",
  "index": {
   "name": "加權指數",
@@ -17185,16 +17185,16 @@
    "name": "火星生技*",
    "market": "otc",
    "date": "2026-12-28",
-   "close": 3.87,
-   "changePct": 0.26,
-   "volumeLots": 291,
-   "ma5": 3.9,
-   "ma20": 3.87,
+   "close": 3.76,
+   "changePct": -2.59,
+   "volumeLots": 306,
+   "ma5": 3.88,
+   "ma20": 3.86,
    "ma60": 4.01,
    "prior20High": 3.97,
    "high60": 4.49,
    "low60": 3.7,
-   "rsi": 48.1,
+   "rsi": 41.9,
    "trend": "盤整",
    "dualConfirm": false,
    "holdSince": null,
@@ -17203,9 +17203,9 @@
     "突破持有": false,
     "EMA20/50": false,
     "RSI超賣": false,
-    "布林下軌": false
+    "布林下軌": true
    },
-   "voteCount": 1,
+   "voteCount": 2,
    "hint": "空手觀察",
    "chart": {
     "dates": [
@@ -17450,7 +17450,7 @@
      3.94,
      3.88,
      3.86,
-     3.87
+     3.76
     ],
     "ma5": [
      5.33,
@@ -17572,7 +17572,7 @@
      3.85,
      3.88,
      3.91,
-     3.9
+     3.88
     ],
     "ma20": [
      5.53,
@@ -17694,7 +17694,7 @@
      3.87,
      3.87,
      3.87,
-     3.87
+     3.86
     ],
     "signals": [
      {
@@ -17799,7 +17799,7 @@
     3.94,
     3.88,
     3.86,
-    3.87
+    3.76
    ]
   },
   {
@@ -20511,11 +20511,11 @@
     "shares": 5000,
     "avg": 6.68,
     "cost": 33407,
-    "price": 3.87,
-    "marketValue": 19350,
-    "netValue": 19264,
-    "pnl": -14143,
-    "pnlPct": -42.34
+    "price": 3.76,
+    "marketValue": 18800,
+    "netValue": 18717,
+    "pnl": -14690,
+    "pnlPct": -43.97
    },
    {
     "code": "7738",
@@ -20567,9 +20567,9 @@
    }
   ],
   "totalCost": 3043015,
-  "totalMarketValue": 2196545,
-  "totalNetValue": 2189772,
-  "totalPnl": -853243,
-  "totalPnlPct": -28.04
+  "totalMarketValue": 2195995,
+  "totalNetValue": 2189225,
+  "totalPnl": -853790,
+  "totalPnlPct": -28.06
  }
 }
