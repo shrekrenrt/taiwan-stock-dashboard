@@ -62,7 +62,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  const HOLDINGS=new Set(['00403A','00406A','2312','2330','3092','3260','6147','6488','2493','3037','4585','4939','7791','1432','3483','6573','7731','7738','8422','3224','7782']);
  document.querySelector('#tbl tbody').innerHTML=d.stocks.map((s,j)=>s.error?
   `<tr><td>${s.code} ${s.name}</td><td>${HOLDINGS.has(s.code)?'★持有':'—'}</td><td colspan="7">資料延遲：${s.error}</td></tr>`:
-  `<tr data-j="${j}" data-code="${s.code}"><td>${s.code} ${s.name}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
+  `<tr data-j="${j}" data-code="${s.code}"><td>${s.code} ${s.name} ${(()=>{const sg=s.chart&&s.chart.signals;if(!sg||!sg.length)return '';const last=sg[sg.length-1];const di=s.chart.dates.length-1-s.chart.dates.indexOf(last.date);if(di>5)return '';const m={buy:['▲買','#ff5a5a'],sell:['▼賣','#2ecc71'],short:['▼空','#00b8a9'],cover:['▲補','#ff9f43']}[last.type];return `<span style="background:${m[1]};color:#111;font-weight:700;border-radius:4px;padding:1px 5px;font-size:12px">${m[0]} ${last.date.slice(5).replace('-','/')}</span>`;})()}<br><small>${s.date}</small></td><td style="color:#f5c542;font-weight:700">${HOLDINGS.has(s.code)?'★持有':'—'}</td>
    <td>${s.close}</td><td class="${s.changePct>=0?'up':'dn'}">${s.changePct}%</td>
    <td>${s.trend}</td>
    <td><span class="badge ${s.dualConfirm?'hold':'flat'}">${s.dualConfirm?'持有':'空手'}</span></td>
