@@ -98,6 +98,18 @@ def dual_state(closes):
             hold=False; since=None; signals.append({"i":i,"type":"sell"})
     return hold, since, signals
 
+def bear_state(closes):
+    """空頭模擬（只觀察）：MA5<MA20 且跌破前20低模擬放空；收盤>MA20回補"""
+    short=False; since=None; signals=[]; pnl=0.0; trades=0; wins=0; entry=None
+    for i in range(20,len(closes)):
+        ma5=statistics.mean(closes[i-4:i+1]); ma20=statistics.mean(closes[i-19:i+1])
+        if not short and ma5<ma20 and closes[i]<min(closes[i-20:i]):
+            short=True; since=i; entry=closes[i]; signals.append({"i":i,"type":"short"})
+        elif short and closes[i]>ma20:
+            short=False; since=None; r=(entry-closes[i])/entry*100-0.585
+            pnl+=r; trades+=1; wins+= r>0; signals.append({"i":i,"type":"cover"})
+    return short, since, signals, {"trades":trades,"wins":wins,"cumPct":round(pnl,1)}
+
 def ma_series(closes,n):
     return [round(statistics.mean(closes[i-n+1:i+1]),2) if i>=n-1 else None for i in range(len(closes))]
 
@@ -112,13 +124,14 @@ def analyze(code,name,market):
     ma5,ma20,ma60 = sma(closes,5),sma(closes,20),sma(closes,60)
     e20,e50 = ema_series(closes,20)[-1], ema_series(closes,50)[-1]
     hold,since,signals = dual_state(closes)
+    bshort,bsince,bsignals,bear_sim = bear_state(closes)
     start = max(0, len(rows)-120)
     chart = {"dates":[r["date"] for r in rows[start:]],
              "closes":closes[start:],
              "ma5":ma_series(closes,5)[start:],
              "ma20":ma_series(closes,20)[start:],
              "signals":[{"date":rows[s["i"]]["date"],"price":closes[s["i"]],"type":s["type"]}
-                        for s in signals if s["i"]>=start]}
+                        for s in signals+bsignals if s["i"]>=start]}
     r = rsi(closes)
     sd = statistics.pstdev(closes[-20:]); lower = ma20-2*sd
     votes = {"均線5/20": ma5>ma20, "突破持有": hold, "EMA20/50": e20>e50,
@@ -136,6 +149,7 @@ def analyze(code,name,market):
       "prior20High":max(closes[-21:-1]),"high60":max(closes[-60:]),"low60":min(closes[-60:]),
       "rsi":r,"trend":trend,"dualConfirm":hold,
       "holdSince":rows[since]["date"] if since else None,
+      "bearShort":bshort,"bearSince":rows[bsince]["date"] if bsince else None,"bearSim":bear_sim,
       "votes":votes,"voteCount":vc,"hint":hint,"chart":chart,
       "closes90":[r["close"] for r in rows[-90:]]}
 
