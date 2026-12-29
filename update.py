@@ -155,7 +155,7 @@ def analyze(code,name,market):
       "votes":votes,"voteCount":vc,"hint":hint,"chart":chart,
       "closes90":[r["close"] for r in rows[-90:]],
       "ma20s":ma_series(closes,20)[-90:],"ma60s":ma_series(closes,60)[-90:],
-      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (30,89)])(closes[-60:])}
+      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (0,59)])(closes[-60:])}
 
 def index_block():
     rows = fetch("%5ETWII","1y"); closes=[r["close"] for r in rows]; vols=[r["volume"] for r in rows]
@@ -172,7 +172,7 @@ def index_block():
       "volRatio20":vol_ratio,"trend":trend,"verdict":verdict,
       "closes90":[r["close"] for r in rows[-90:]],
       "ma20s":ma_series(closes,20)[-90:],"ma60s":ma_series(closes,60)[-90:],
-      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (30,89)])(closes[-60:])}
+      "trendLine":(lambda ys: [round(statistics.mean(ys)+ (sum((k-29.5)*(ys[k]-statistics.mean(ys)) for k in range(60))/sum((k-29.5)**2 for k in range(60)))*(j-29.5),2) for j in (0,59)])(closes[-60:])}
 
 if __name__=="__main__":
     now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
