@@ -83,7 +83,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  function draw(j){
   const s=d.stocks[j],ch=s.chart,cv=document.getElementById('stockCv'),x=cv.getContext('2d');
   const W=cv.width,H=cv.height,padL=8,padR=52,padT=14,padB=22;
-  const all=[...ch.closes,...ch.ma5.filter(v=>v!=null),...ch.ma20.filter(v=>v!=null)];
+  const all=[...ch.closes,...ch.ma5.filter(v=>v!=null),...ch.ma20.filter(v=>v!=null),...(ch.cost60||[])];
   let mn=Math.min(...all),mx=Math.max(...all);const rg=(mx-mn)||1;mn-=rg*0.06;mx+=rg*0.10;
   const px=i=>padL+i/(ch.closes.length-1)*(W-padL-padR);
   const py=v=>padT+(mx-v)/(mx-mn)*(H-padT-padB);
@@ -93,7 +93,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   x.fillText(ch.dates[0],padL,H-6);x.fillText(ch.dates[ch.dates.length-1],W-padR-72,H-6);
   for(let t=1;t<4;t++){const i=Math.floor((ch.dates.length-1)*t/4);
    x.fillText(ch.dates[i].slice(5).replace('-','/'),px(i)-16,H-6);}
-  const line=(arr,color,w)=>{x.strokeStyle=color;x.lineWidth=w;x.beginPath();let started=false;
+  const line=(arr,color,w)=>{if(!arr||!arr.length)return;x.strokeStyle=color;x.lineWidth=w;x.beginPath();let started=false;
    arr.forEach((v,i)=>{if(v==null)return;started?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v));started=true;});x.stroke();};
   line(ch.ma20,'#c792ea',1.5);line(ch.ma5,'#4da3ff',1.5);
   x.setLineDash([5,4]);line(ch.cost60,'#ffa657',1.5);x.setLineDash([]);
