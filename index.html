@@ -35,7 +35,7 @@ select{background:#2b3852;color:#e8ecf4;border:1px solid #3a4a6b;border-radius:8
 <thead><tr><th>股票</th><th>我的持股</th><th>收盤</th><th>漲跌%</th><th>趨勢</th><th>雙確認</th><th>投票</th><th>MA20</th><th>進出場提示</th></tr></thead>
 <tbody></tbody></table></div>
 <div class="sub">點表格任一列（或用下拉選單）看該股技術線圖與買賣點</div></div>
-<div class="card"><b>個股技術線圖</b> <select id="pick"></select>
+<div class="card"><b>個股技術線圖</b> <span id="chartTitle" style="font-size:17px;font-weight:700;color:#f5c542"></span> <select id="pick"></select>
 <div class="legend"><span style="color:#f5c542">— 收盤</span>　<span style="color:#4da3ff">— MA5</span>　<span style="color:#c792ea">— MA20</span>　<span style="color:#ffa657">- - 大戶成本線（60日量加權）</span>　<span style="color:#ff5a5a">▲ 買點（雙確認進場）</span>　<span style="color:#2ecc71">▼ 賣點（跌破MA20出場）</span>　<span style="color:#00b8a9">▼ 空（模擬放空）</span>　<span style="color:#ff9f43">▲ 補（模擬回補）</span>　<span>空頭模擬只觀察，實際放空成本高</span></div>
 <canvas id="stockCv" width="860" height="260"></canvas>
 <div class="sub" id="sigList"></div></div>
@@ -108,7 +108,7 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
    const tx=Math.max(padL,Math.min(X-16,W-padR-34));
    x.fillText(md,tx,up?Y+56:Y-46);});
   document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.j===j));
-  pick.value=j;
+  pick.value=String(j);document.getElementById('chartTitle').textContent=s.code+' '+s.name;
   const recent=ch.signals.slice(-6).reverse();
   document.getElementById('sigList').textContent=
    `${s.code} ${s.name} 近${ch.closes.length}日｜目前${s.dualConfirm?'持有':'空手'}${s.bearShort?'｜空頭模擬放空中（自'+s.bearSince+'）':''}｜空頭模擬累計 ${s.bearSim?s.bearSim.trades:0}筆 勝${s.bearSim?s.bearSim.wins:0} 累計${s.bearSim?s.bearSim.cumPct:0}%（只觀察）｜最近買賣點：`+
